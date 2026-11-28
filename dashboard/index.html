@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port Alder · Inteligência de Receita Hoteleira</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-in">
+    <div>
+      <p class="eyebrow">Associação de Hoteleiros de Port Alder · Diretoria</p>
+      <h1>Inteligência de Receita Hoteleira</h1>
+      <p class="sub">14 hotéis · 2027–2028 · desempenho, concorrência, preços e experiência dos hóspedes</p>
+    </div>
+    <span class="selo" title="Port Alder é uma cidade fictícia">Dados sintéticos</span>
+  </div>
+  <nav class="nav" aria-label="Seções">
+    <a href="#visao">Visão geral</a><a href="#concorrencia">Concorrência</a><a href="#precos">Preços e MARS</a><a href="#hospedes">Hóspedes</a><a href="#glossario">Glossário</a>
+  </nav>
+</header>
+
+<section class="filtros" aria-label="Filtros">
+  <div class="filtros-in">
+    <label>Tier
+      <select id="f-tier"></select>
+    </label>
+    <label>Hotel
+      <select id="f-hotel"></select>
+    </label>
+    <label>Ano
+      <select id="f-ano"><option value="all">2027 + 2028</option><option value="2027">2027</option><option value="2028">2028</option></select>
+    </label>
+    <label>Desempenho vs concorrentes
+      <select id="f-desemp"><option value="all">Todos</option><option value="acima">Acima do comp set (RGI ≥ 100)</option><option value="abaixo">Abaixo do comp set (RGI &lt; 100)</option></select>
+    </label>
+    <button id="f-limpar" type="button">Limpar filtros</button>
+  </div>
+  <p class="filtros-resumo" id="resumo-filtro" aria-live="polite"></p>
+</section>
+
+<div id="vazio" class="vazio" hidden role="status">
+  <h2>Nenhum hotel atende aos filtros selecionados</h2>
+  <p>A combinação escolhida não retornou registros (por exemplo, um hotel que está <em>acima</em> dos concorrentes combinado com o filtro <em>abaixo</em>). Ajuste os filtros ou volte ao padrão.</p>
+  <button id="vazio-limpar" type="button">Limpar filtros</button>
+</div>
+
+<main id="conteudo">
+
+  <section id="visao" class="secao">
+    <h2>Visão geral <span class="pergunta">Como está o desempenho do conjunto selecionado?</span></h2>
+    <p class="leitura" id="leitura-visao"></p>
+    <div class="kpis" id="kpis"></div>
+    <div class="grade">
+      <article class="cartao larga"><h3>Ocupação e diária ao longo do tempo</h3><p class="nota">Ocupação = quartos vendidos ÷ disponíveis; ADR = receita de quartos ÷ quartos vendidos.</p><div class="graf"><canvas id="g-tempo" role="img" aria-label="Linha de ocupação e ADR por mês"></canvas></div></article>
+    </div>
+    <article class="cartao">
+      <h3>Hotéis do filtro <span class="dica">clique no cabeçalho para ordenar · clique numa linha para isolar o hotel</span></h3>
+      <div class="tabela-wrap"><table id="tabela-hoteis"><thead></thead><tbody></tbody></table></div>
+    </article>
+  </section>
+
+  <section id="concorrencia" class="secao">
+    <h2>Concorrência <span class="pergunta">Quem está acima ou abaixo dos concorrentes diretos?</span></h2>
+    <p class="leitura" id="leitura-conc"></p>
+    <div class="grade">
+      <article class="cartao"><h3>RGI: receita por quarto vs. concorrentes</h3><p class="nota">100 = igual ao grupo de concorrentes (mesmo tier). Verde ≥ 100, vermelho &lt; 100.</p><div class="graf"><canvas id="g-rgi" role="img" aria-label="Barras do RGI por hotel"></canvas></div></article>
+      <article class="cartao"><h3>Mapa de posicionamento: preço × ocupação</h3><p class="nota">ARI (preço) e MPI (ocupação) vs. concorrentes; cada ponto é um hotel.</p><div class="graf"><canvas id="g-mapa" role="img" aria-label="Dispersão de ARI e MPI"></canvas></div></article>
+    </div>
+  </section>
+
+  <section id="precos" class="secao">
+    <h2>Preços e MARS <span class="pergunta">As decisões de preço estão funcionando?</span></h2>
+    <p class="leitura" id="leitura-precos"></p>
+    <div class="grade">
+      <article class="cartao"><h3>Diária praticada vs. MARS</h3><p class="nota">MARS = diária adequada ao mercado (mediana dos concorrentes ajustada pelo posicionamento).</p><div class="graf"><canvas id="g-mars" role="img" aria-label="Desvio da diária em relação ao MARS"></canvas></div></article>
+      <article class="cartao"><h3>Resultado da semana seguinte após cada decisão</h3><p class="nota">% das decisões por resultado do RevPAR da semana seguinte.</p><div class="graf"><canvas id="g-decisoes" role="img" aria-label="Resultados por decisão de preço"></canvas></div></article>
+    </div>
+    <p class="aviso">⚠️ Isto mostra <strong>associação, não causalidade</strong>: o resultado compara semanas consecutivas (a sazonalidade contamina) e cerca de 3% dos rótulos têm ruído proposital no dataset.</p>
+  </section>
+
+  <section id="hospedes" class="secao">
+    <h2>Hóspedes <span class="pergunta">O que as avaliações revelam e onde estão os problemas?</span></h2>
+    <p class="leitura" id="leitura-hosp"></p>
+    <div class="grade">
+      <article class="cartao"><h3>Distribuição das notas</h3><p class="nota">% das avaliações por nota (1 a 5 estrelas).</p><div class="graf"><canvas id="g-notas" role="img" aria-label="Distribuição das notas"></canvas></div></article>
+      <article class="cartao"><h3>Assuntos das avaliações (cenários)</h3><p class="nota">% das avaliações do filtro por cenário; cor = sentimento esperado.</p><div class="graf alta"><canvas id="g-cenarios" role="img" aria-label="Participação dos cenários"></canvas></div></article>
+    </div>
+    <article class="cartao">
+      <h3>Cenários e ação recomendada</h3>
+      <div class="tabela-wrap"><table id="tabela-cen"><thead><tr><th>Cenário</th><th class="num">Avaliações</th><th class="num">Nota média</th><th>Ação de recuperação recomendada</th></tr></thead><tbody></tbody></table></div>
+    </article>
+  </section>
+
+  <section id="glossario" class="secao">
+    <h2>Glossário e origem dos indicadores</h2>
+    <details open>
+      <summary>Como cada indicador é calculado (a partir dos dados resumidos por Python)</summary>
+      <div class="tabela-wrap"><table class="glos">
+        <thead><tr><th>Indicador</th><th>Cálculo no painel</th><th>Origem (arquivo.campo)</th></tr></thead>
+        <tbody>
+          <tr><td>Receita total</td><td>Σ (receita de quartos + receita ancilar)</td><td>daily_market.room_revenue + ancillary_revenue</td></tr>
+          <tr><td>Ocupação</td><td>Σ quartos vendidos ÷ Σ quartos disponíveis</td><td>daily_market.rooms_sold, rooms_available</td></tr>
+          <tr><td>ADR</td><td>Σ receita de quartos ÷ Σ quartos vendidos</td><td>daily_market.room_revenue, rooms_sold</td></tr>
+          <tr><td>RevPAR</td><td>Σ receita de quartos ÷ Σ quartos disponíveis</td><td>daily_market.room_revenue, rooms_available</td></tr>
+          <tr><td>GOPPAR</td><td>Σ lucro operacional bruto ÷ Σ quartos disponíveis</td><td>daily_market.gross_operating_profit</td></tr>
+          <tr><td>RGI / ARI / MPI</td><td>Média das noites do índice diário (100 = igual aos concorrentes)</td><td>daily_market.rgi, ari, mpi (definidos no README do dataset)</td></tr>
+          <tr><td>Desvio vs MARS</td><td>Σ ADR diário ÷ Σ MARS diário − 1</td><td>daily_market.adr, mars_rate</td></tr>
+          <tr><td>Nota média / % 1–2★</td><td>Σ notas ÷ nº de avaliações; (1★+2★) ÷ total</td><td>reviews.rating</td></tr>
+          <tr><td>Cenários</td><td>Nº de avaliações por cenário ÷ total do filtro</td><td>reviews.scenario_id, review_scenarios</td></tr>
+          <tr><td>Resultado da decisão</td><td>Nº de decisões por resultado ÷ nº de decisões da ação</td><td>rate_decisions.action, outcome</td></tr>
+        </tbody></table></div>
+      <p class="nota">Razões são recalculadas a partir de <strong>componentes somáveis</strong>, então valem para qualquer combinação de filtros sem perder precisão. Os índices RGI/ARI/MPI não são somáveis; por isso o painel usa a média diária.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p><strong>Fonte dos dados:</strong> <em>Nice Rooms: Hotel Revenue, MARS and Reviews</em> (Kaggle, licença CC BY 4.0), 7 arquivos JSONL, 04/01/2027 a 31/12/2028; resumidos por <code>preparar_dados.py</code>.</p>
+  <p><strong>Atenção:</strong> o conjunto é <strong>sintético</strong>. Port Alder é uma cidade fictícia e os resultados <strong>não representam o mercado hoteleiro real</strong>. Correlação ou associação aqui não prova causa.</p>
+</footer>
+
+<script src="vendor/chart.umd.js"></script>
+<script src="dados.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
